@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Re-identify me!</title>
 <meta name="description" content="Pourquoi retirer ton nom ne suffit pas à te rendre anonyme : un jeu d'enquête en trois actes sur une colonie de phoques.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Kalam:wght@300;400;700&family=Courier+Prime:wght@400;700&display=swap">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#efe9dd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14110e" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/crimson-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,7 +29,7 @@
     <div class="cover-grid">
       <div>
         <div class="eyebrow"><span class="fr">Une enquête en 3 actes · 10 minutes</span><span class="en">An investigation in 3 acts · 10 minutes</span></div>
-        <h1 id="t-cover">Re-identify <em>me!</em></h1>
+        <h1 id="t-cover">Re<span class="hy">-</span>identify <em>me!</em></h1>
         <p class="lead fr">Laisse-moi te montrer pourquoi <b>retirer ton nom ne suffit pas</b> à te rendre anonyme.</p>
         <p class="lead en">Let me show you why <b>removing your name isn't enough</b> to make you anonymous.</p>
         <div class="prose">
@@ -98,9 +100,14 @@
       <h3><span class="fr">Et avec toute la colonie ?</span><span class="en">And with the whole colony?</span></h3>
       <p class="prose fr">Avec 24 fiches, c'est facile. Mais la colonie compte <b data-fill="n">2 000</b> phoques. Posons les questions une à une, toujours dans le même ordre, et comptons les phoques qui deviennent <b>uniques</b> : ceux qu'on reconnaît à coup sûr si on connaît ces réponses.</p>
       <p class="prose en">With 24 cards it's easy. But the colony has <b data-fill="n">2,000</b> seals. Let's ask the questions one by one, always in the same order, and count the seals that become <b>unique</b>: the ones you can recognise for sure if you know these answers.</p>
-      <ol class="curve" id="curve" aria-label="Part de phoques uniques / Share of unique seals"></ol>
-      <div class="axis" aria-hidden="true"><span></span><span class="ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100 %</span></span><span></span></div>
-      <p class="hint" style="margin-top:8px"><span class="fr">Sous chaque attribut, son équivalent chez les humains.</span><span class="en">Under each attribute, its human equivalent.</span></p>
+      <figure class="tide-fig">
+        <ol class="tide" id="tide" aria-label="Part de phoques uniques / Share of unique seals"></ol>
+        <figcaption class="tide-key">
+          <span><i class="k-dot red" aria-hidden="true"></i><span class="fr">unique : on le reconnaît à coup sûr</span><span class="en">unique: recognisable for sure</span></span>
+          <span><i class="k-dot crowd" aria-hidden="true"></i><span class="fr">caché dans une foule, d'autant plus pâle qu'elle est grande</span><span class="en">hidden in a crowd, paler as the crowd grows</span></span>
+        </figcaption>
+      </figure>
+      <p class="hint" style="margin-top:8px"><span class="fr">Un point = un phoque. Sous chaque attribut, son équivalent chez les humains.</span><span class="en">One dot = one seal. Under each attribute, its human equivalent.</span></p>
       <p class="callout" id="curve-callout"></p>
     </div>
 
@@ -110,9 +117,9 @@
     </div>
     <aside class="humans">
       <h4><span class="fr">Et chez les humains ?</span><span class="en">What about humans?</span></h4>
-      <p class="fr">En 2000, la chercheuse Latanya Sweeney estime que <span class="fig">87 %</span> des Américains sont uniques avec seulement trois informations : leur code postal, leur sexe et leur date de naissance.</p>
+      <p class="fr">En 2000, la chercheuse Latanya Sweeney estime que <span class="fig">87&#8239;%</span> des Américains sont uniques avec seulement trois informations : leur code postal, leur sexe et leur date de naissance.</p>
       <p class="en">In 2000, researcher Latanya Sweeney estimated that <span class="fig">87%</span> of Americans are unique with just three pieces of information: their ZIP code, sex and date of birth.</p>
-      <p class="fr">En 2019, Luc Rocher, Julien Hendrickx et Yves-Alexandre de Montjoye montrent que <span class="fig">99,98 %</span> des Américains seraient correctement ré-identifiés dans n'importe quel jeu de données avec 15 attributs démographiques (âge, métier, nombre d'enfants…).</p>
+      <p class="fr">En 2019, Luc Rocher, Julien Hendrickx et Yves-Alexandre de Montjoye montrent que <span class="fig">99,98&#8239;%</span> des Américains seraient correctement ré-identifiés dans n'importe quel jeu de données avec 15 attributs démographiques (âge, métier, nombre d'enfants…).</p>
       <p class="en">In 2019, Luc Rocher, Julien Hendrickx and Yves-Alexandre de Montjoye showed that <span class="fig">99.98%</span> of Americans would be correctly re-identified in any dataset with 15 demographic attributes (age, job, number of children…).</p>
     </aside>
   </section>

@@ -26,7 +26,7 @@
   const locale = () => (lang === "fr" ? "fr-FR" : "en-GB");
   const fmtInt = (n) => n.toLocaleString(locale());
   const fmtNum = (x, d = 1) => x.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
-  const pct = (x, d = 0) => (x * 100).toLocaleString(locale(), { maximumFractionDigits: d }) + (lang === "fr" ? " %" : "%");
+  const pct = (x, d = 0) => (x * 100).toLocaleString(locale(), { maximumFractionDigits: d }) + (lang === "fr" ? "\u202f%" : "%");
   const listJoin = (items) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${L("et", "and")} ${items.at(-1)}`;
 
   // ---------- données ----------
@@ -105,7 +105,7 @@
           else { A1.wrong++; A1.eliminated.add(i); e.currentTarget.classList.add("wrong"); setTimeout(renderA1, 380); }
         },
       },
-        h("span", { class: "top" }, h("span", { class: "emo", "aria-hidden": "true" }, "🦭"), h("span", { class: "nm" }, C.name[i])),
+        h("span", { class: "top" }, h("span", { class: "nm" }, C.name[i]), h("span", { class: "no", "aria-hidden": "true" }, `N° ${String(i).padStart(4, "0")}`)),
         h("span", { class: "attrs" },
           `${C.sex[i] === male ? "♂" : "♀"} · ${val("age", i)} · ${val("birth_month", i)}`, h("br"),
           val("zone", i), h("br"),
@@ -145,14 +145,63 @@
     renderReport();
   }
 
-  function renderCurve() {
-    const ol = $("#curve"); ol.replaceChildren();
-    for (const p of D.curve) {
-      ol.append(h("li", { title: `${qLabel(p.column)} : ${pct(p.unique, 1)}` },
-        h("span", { class: "lab" }, `+ ${qLabel(p.column)}`, h("span", { class: "hum" }, qHuman(p.column))),
-        h("span", { class: "track" }, h("span", { class: "fill", style: `width:${(p.unique * 100).toFixed(2)}%` })),
-        h("span", { class: "val" }, pct(p.unique, 1))));
+  // ---------- la marée : un point par phoque, rouge dès qu'il devient unique ----------
+  let TIDE = null;
+  function tideData() {
+    if (TIDE) return TIDE;
+    const cols = D.curve.map((p) => p.column);
+    const keys = new Array(N).fill("");
+    const sizes = cols.map((c) => {
+      const m = new Map();
+      for (let i = 0; i < N; i++) { keys[i] += `|${C[c][i]}`; m.set(keys[i], (m.get(keys[i]) || 0) + 1); }
+      return Int32Array.from({ length: N }, (_, i) => m.get(keys[i]));
+    });
+    const first = Int32Array.from({ length: N }, (_, i) => { const k = sizes.findIndex((sz) => sz[i] === 1); return k < 0 ? cols.length : k; });
+    const tex = Float64Array.from({ length: N }, (_, i) => sizes.reduce((a, sz) => a + Math.log(sz[i]), 0));
+    const order = [...Array(N).keys()].sort((a, b) => first[a] - first[b] || tex[a] - tex[b] || a - b);
+    const pos = new Int32Array(N); order.forEach((i, p) => { pos[i] = p; });
+    TIDE = { sizes, pos };
+    return TIDE;
+  }
+  const wide = window.matchMedia("(min-width: 641px)");
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+  function drawTide(cv, k) {
+    const { sizes, pos } = tideData();
+    const vertical = wide.matches;
+    const across = 20, along = Math.ceil(N / across);
+    const w = cv.clientWidth; if (!w) return;
+    const pitch = vertical ? w / across : w / along;
+    const hgt = (vertical ? along : across) * pitch;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(hgt * dpr); cv.style.height = `${hgt}px`;
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, hgt);
+    const css = getComputedStyle(root);
+    const red = css.getPropertyValue("--danger").trim(), ink = css.getPropertyValue("--ink").trim();
+    const rRed = pitch * 0.33, rInk = pitch * 0.19;
+    for (let i = 0; i < N; i++) {
+      const a = Math.floor(pos[i] / across), c = pos[i] % across;
+      const x = vertical ? (c + 0.5) * pitch : (a + 0.5) * pitch;
+      const y = vertical ? hgt - (a + 0.5) * pitch : (c + 0.5) * pitch;
+      const sz = sizes[k][i];
+      g.beginPath();
+      if (sz === 1) { g.globalAlpha = 1; g.fillStyle = red; g.arc(x, y, rRed, 0, 2 * Math.PI); }
+      else { g.globalAlpha = Math.max(0.13, 0.92 / (1 + 0.55 * Math.log2(sz))); g.fillStyle = ink; g.arc(x, y, rInk, 0, 2 * Math.PI); }
+      g.fill();
     }
+    g.globalAlpha = 1;
+  }
+  const redrawTide = () => $$("#tide canvas").forEach((cv, k) => drawTide(cv, k));
+
+  function renderCurve() {
+    const ol = $("#tide"); ol.replaceChildren();
+    D.curve.forEach((p, k) => {
+      ol.append(h("li", { class: p.unique > 0 ? "on" : null },
+        h("span", { class: "pct" }, pct(p.unique, 1)),
+        h("canvas", { role: "img", "aria-label": `${qLabel(p.column)} : ${pct(p.unique, 1)} ${L("de phoques uniques", "unique seals")}` }),
+        h("span", { class: "nm" }, h("span", { class: "no" }, `+${String(k + 1).padStart(2, "0")}`), qLabel(p.column)),
+        h("span", { class: "hum" }, qHuman(p.column))));
+    });
+    requestAnimationFrame(redrawTide);
     const four = D.curve[3].unique;
     const firstFull = D.curve.findIndex((p) => p.unique >= 0.999) + 1;
     const c = $("#curve-callout"); c.replaceChildren(
@@ -327,7 +376,7 @@
       h("div", { class: "slider" },
         h("input", { type: "range", id: "k-range", min: "1", max: "8", step: "1", value: String(A3.k),
           oninput: (e) => { A3.k = Number(e.target.value); renderA3(); } }),
-        h("output", { for: "k-range", class: "mono", style: "font-weight:700" }, `k = ${A3.k}`)),
+        h("output", { for: "k-range", class: "mono", style: "font-weight:500" }, `k = ${A3.k}`)),
       h("span", { class: "hint" }, A3.k === 1
         ? L("k = 1 : personne n'est retiré.", "k = 1: nobody is removed.")
         : L(`k = ${A3.k} : un phoque n'est publié que s'il a au moins ${A3.k - 1} sosie${A3.k > 2 ? "s" : ""} avec exactement les mêmes attributs.`,
@@ -513,6 +562,9 @@
   }
 
   root.dataset.lang = lang;
+  let resizeTimer;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (D) redrawTide(); }, 120); });
+  dark.addEventListener("change", () => { if (D) redrawTide(); });
   if (window.KERDATA) start(window.KERDATA);
   else fetch("data/kerdata.json").then((r) => r.json()).then(start).catch(() => {
     $("#board").replaceChildren(h("p", {}, L("Impossible de charger la colonie (data/kerdata.json). Lance `just serve`.", "Could not load the colony (data/kerdata.json). Run `just serve`.")));

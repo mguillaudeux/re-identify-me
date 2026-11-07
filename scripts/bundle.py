@@ -1,4 +1,4 @@
-"""Assemble l'appli web en un seul fichier HTML autonome (CSS, JS, données et images inline).
+"""Assemble l'appli web en un seul fichier HTML autonome (CSS, JS, données, images, polices).
 
 Usage : ``uv run python scripts/bundle.py [--fragment] [-o dist/re-identify-me.html]``
 ``--fragment`` produit seulement le contenu de <body> (pour un hébergeur qui ajoute
@@ -25,17 +25,25 @@ def _inline_images(html: str) -> str:
     return re.sub(r'src="(assets/[^"]+)"', repl, html)
 
 
+def _inline_fonts(css: str) -> str:
+    """Les polices auto-hébergées passent en data: URI (le bundle reste autonome)."""
+
+    def repl(match: re.Match[str]) -> str:
+        data = base64.b64encode((WEB / match.group(1)).read_bytes()).decode()
+        return f'url("data:font/woff2;base64,{data}")'
+
+    return re.sub(r'url\("(fonts/[^"]+\.woff2)"\)', repl, css)
+
+
 def bundle(fragment: bool = False) -> str:
     index = (WEB / "index.html").read_text(encoding="utf-8")
     body = index.split("<!--BODY-START-->")[1].split("<!--BODY-END-->")[0]
     head = re.search(r"<title>.*?</title>", index, re.S)
-    fonts = re.findall(r'<link rel="(?:preconnect|stylesheet)" href="https://fonts[^>]*>', index)
-    css = (WEB / "style.css").read_text(encoding="utf-8")
+    css = _inline_fonts((WEB / "style.css").read_text(encoding="utf-8"))
     js = (WEB / "app.js").read_text(encoding="utf-8")
     data = (WEB / "data" / "kerdata.json").read_text(encoding="utf-8")
     parts = [
         head.group(0) if head else "",
-        *fonts,
         f"<style>\n{css}</style>",
         _inline_images(body),
         f"<script>window.KERDATA = {data};</script>",

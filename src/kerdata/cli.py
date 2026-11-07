@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from kerdata import export
@@ -29,6 +30,12 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def share_text(share: float) -> str:
+    """Une part en pourcentage, à une décimale, arrondie comme sur le site (0,7225 → 72.3%)."""
+    pct = (Decimal(str(round(share, 6))) * 100).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    return f"{pct}%"
+
+
 def report(size: int, seed: int) -> str:
     """Courbe d'unicité au format texte."""
     df = generate(size, seed)
@@ -37,7 +44,7 @@ def report(size: int, seed: int) -> str:
     labels = {a.key: a.label.fr for a in QUASI_IDENTIFIERS}
     for p in uniqueness_curve(df, order):
         bar = "█" * round(p.unique_share * 40)
-        lines.append(f"+ {labels[p.column]:<20} {p.unique_share:6.1%}  {bar}")
+        lines.append(f"+ {labels[p.column]:<20} {share_text(p.unique_share):>6}  {bar}".rstrip())
     return "\n".join(lines)
 
 
