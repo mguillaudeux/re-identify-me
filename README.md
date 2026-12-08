@@ -114,7 +114,7 @@ Kerdata's keeper wants to share the register of his 2,000 seals with scientists,
 - Idée, textes et code : [Morgan Guillaudeux](https://mguillaudeux.github.io), avec Claude.
 - Travaux cités : Latanya Sweeney ; Luc Rocher, Julien Hendrickx et Yves-Alexandre de Montjoye ; Arvind Narayanan et Vitaly Shmatikov ; le groupe de travail « Article 29 ».
 - Polices : Instrument Serif (Instrument), Crimson Pro (Jacques Le Bailly), DM Mono (Colophon Foundry), Kalam (Indian Type Foundry), toutes sous SIL OFL 1.1.
-- Illustrations (la colonie, l'inspecteur Poulpe) : origine à préciser.
+- Illustrations (la colonie, l'inspecteur Poulpe) : générées par IA, à la demande de Morgan Guillaudeux.
 
 ---
 

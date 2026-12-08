@@ -34,4 +34,4 @@ Toutes sous licence SIL Open Font License 1.1, auto-hébergées dans `web/fonts/
 
 ## Illustrations
 
-`web/assets/colonie.webp`, `pieuvre.webp` et `pieuvre-tete.webp` : croquis à l'encre de la colonie et de l'inspecteur Poulpe. **Origine et licence à préciser.**
+`web/assets/colonie.webp`, `pieuvre.webp` et `pieuvre-tete.webp` : croquis à l'encre de la colonie et de l'inspecteur Poulpe, **générés par IA** à la demande de Morgan Guillaudeux. Ils ne représentent aucun personnage ni aucune œuvre existants. Le site le signale dans son colophon.
