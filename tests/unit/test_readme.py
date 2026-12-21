@@ -66,3 +66,8 @@ def test_cover_chart_is_up_to_date() -> None:
     assert block is not None
     assert block.group(1) == carte.build()
     assert f"{DEFAULT_SIZE:,}" in block.group(1)  # « 2,000 seals » dans le cartouche
+    point = re.search(r"<!--POINT-->\n(.*?)\n<!--/POINT-->", INDEX, re.S)
+    assert point is not None
+    assert point.group(1) == carte.build("point")
+    for key in carte.ANCHORS:  # chaque lieu de repos a sa place sur la carte de l'acte II
+        assert f'"{key}":' in point.group(1)

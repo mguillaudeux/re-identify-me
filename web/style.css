@@ -407,3 +407,26 @@ pre.cmd .c { color: var(--code-muted); }
 /* ---------- fiches : une valeur ne se coupe jamais ---------- */
 .card .attrs .ln { display: block; }
 .card .attrs .ln > span { white-space: nowrap; }
+
+/* ---------- acte II : le point (scripts/carte.py, version « point ») ---------- */
+.point-fig { margin: 0 0 16px; }
+.point-fig figcaption { font-size: 0.9rem; color: var(--muted); font-style: italic; margin-top: 6px; }
+.chart-point .brg { opacity: 0.22; transition: opacity 0.3s ease; }
+.chart-point .brg.on { opacity: 1; }
+.chart-point .brg.on .bearing { stroke: var(--accent); stroke-width: 1.8; }
+.chart-point .brg.on .amer { fill: var(--accent); }
+.chart-point .brg.on .t-bear { fill: var(--accent); font-weight: 500; }
+.chart-point .zone-hl { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 6 4; opacity: 0; transition: opacity 0.3s ease; }
+.chart-point .zone-hl.on { opacity: 1; }
+.chart-point .dots circle { fill: var(--ink); opacity: 0.72; }
+.chart-point .dots .gwen { fill: var(--danger); opacity: 1; }
+.chart-point .dots .ring { fill: none; stroke: var(--danger); stroke-width: 3; opacity: 1; }
+.chart-point .t-fix { font-family: var(--f-mono); font-size: 15px; font-weight: 500; fill: var(--danger); }
+@media (prefers-reduced-motion: reduce) { .chart-point .brg, .chart-point .zone-hl { transition: none; } }
+
+/* ---------- le mot de Morgan ---------- */
+.author { margin-top: 38px; padding-top: 26px; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 8px 28px; }
+.author h3 { margin: 0; }
+.author p { max-width: 62ch; }
+.author p:last-child { margin-bottom: 0; }
+@media (max-width: 860px) { .author { grid-template-columns: minmax(0, 1fr); } }

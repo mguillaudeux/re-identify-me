@@ -234,6 +234,39 @@
   const NUM = ["age", "weight_kg", "length_cm"];
   const colHead = (c) => c === "pseudo" ? L("Pseudonyme", "Pseudonym") : c === "secret" ? L("Petit secret", "Little secret") : qLabel(c);
 
+  // ---------- le point : la carte de l'acte II ----------
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+  let SPOT = null; // où chaque phoque fait la sieste sur la carte
+  function spots(svg) {
+    if (SPOT) return SPOT;
+    const anchors = JSON.parse(svg.dataset.anchors);
+    const fix = svg.dataset.fix.split(",").map(Number);
+    SPOT = Array.from({ length: N }, (_, i) => {
+      if (i === target) return fix;
+      const [cx, cy, rx, ry] = anchors[D.dict.zone[C.zone[i]].key];
+      const rnd = mulberry32(i * 7919 + 13);
+      const r = Math.sqrt(rnd()), t = 2 * Math.PI * rnd();
+      return [cx + rx * r * Math.cos(t), cy + ry * r * Math.sin(t)];
+    });
+    return SPOT;
+  }
+  function renderPoint(cand) {
+    const svg = $("#point-chart"); if (!svg) return;
+    const pos = spots(svg);
+    svg.querySelectorAll("[data-col]").forEach((el) => el.classList.toggle("on", A2.used.includes(el.dataset.col)));
+    const g = svg.querySelector(".dots"); g.replaceChildren();
+    if (cand.length === 1) {
+      const [x, y] = pos[cand[0]];
+      g.append(svgEl("circle", { class: "ring", cx: x, cy: y, r: 15 }), svgEl("circle", { class: "gwen", cx: x, cy: y, r: 4 }));
+      const t = svgEl("text", { class: "t-fix", x: x + 22, y: y + 5 }); t.textContent = C.pseudo[cand[0]]; g.append(t);
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const i of cand) { const [x, y] = pos[i]; frag.append(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 1.9 })); }
+    g.append(frag);
+  }
+
   function renderA2() {
     const clues = $("#clues"); clues.replaceChildren();
     for (const cl of clueDefs()) {
@@ -247,6 +280,7 @@
 
     const cand = []; for (let i = 0; i < N; i++) if (A2.used.every((c) => C[c][i] === known[c])) cand.push(i);
     const n = cand.length;
+    renderPoint(cand);
     const f = $("#funnel"); f.replaceChildren(h("span", { class: `step${A2.used.length ? "" : " now"}` }, fmtInt(N)));
     A2.used.forEach((c, k) => {
       const cnt = countWith(A2.used.slice(0, k + 1));

@@ -1,7 +1,11 @@
-"""La carte marine de Kerdata, pour la couverture (DA « Carte marine », docs/da/carte-marine.md).
+"""La carte marine de Kerdata (DA « Carte marine », docs/da/carte-marine.md).
 
-Le SVG est écrit directement dans web/index.html, entre <!--CARTE--> et <!--/CARTE-->,
-pour qu'il prenne les polices et les couleurs du site (thème sombre compris).
+Deux versions, écrites directement dans web/index.html pour qu'elles prennent les polices
+et les couleurs du site (thème sombre compris) :
+- la couverture, entre <!--CARTE--> et <!--/CARTE--> ;
+- la carte de l'acte II, entre <!--POINT--> et <!--/POINT--> : recadrée sur l'île, avec les
+  relèvements prêts à s'allumer et l'emplacement de chaque lieu de repos (data-anchors), où
+  web/app.js pose un point par ligne du registre.
 Tout est déterministe : relancer le script redonne la même carte.
 
     just carte
@@ -9,6 +13,7 @@ Tout est déterministe : relancer le script redonne la même carte.
 
 from __future__ import annotations
 
+import json
 import math
 import random
 import re
@@ -78,7 +83,65 @@ def zone(key: str) -> tuple[str, str]:
     return lab.fr, lab.en
 
 
-def build() -> str:
+def cover_extras(
+    out: list[str],
+    keep_out: list[tuple[float, float, float, float]],
+    ix: float,
+    iy: float,
+    iw: float,
+    ih: float,
+) -> None:
+    """Rose des vents et cartouche de la couverture."""
+    rx, ry, rr = ix + iw - 86, iy + 90, 50
+    keep_out.append((rx - 70, ry - 75, 140, 140))
+    ticks = []
+    for k in range(32):
+        a = 2 * math.pi * k / 32
+        ln = rr if k % 8 == 0 else (rr * 0.68 if k % 4 == 0 else rr * 0.42)
+        ticks.append(f"M{rx:.1f},{ry:.1f}l{math.sin(a) * ln:.1f},{-math.cos(a) * ln:.1f}")
+    out.append(f'<path class="rose" d="{"".join(ticks)}"/>')
+    out.append(f'<circle class="rose" cx="{rx}" cy="{ry}" r="{rr * 0.84:.1f}" fill="none"/>')
+    out.append(f'<text class="t-land" x="{rx}" y="{ry - rr - 8}" font-size="15">N</text>')
+
+    # cartouche
+    kx, ky, kw, kh = ix + 18, iy + ih - 100, 300, 82
+    keep_out.append((kx - 10, ky - 10, kw + 20, kh + 20))
+    out.append(f'<rect class="cart" x="{kx}" y="{ky}" width="{kw}" height="{kh}"/>')
+    out.append(
+        f'<rect class="cart-in" x="{kx + 4}" y="{ky + 4}" width="{kw - 8}" height="{kh - 8}"/>'
+    )
+    n_fr = f"{DEFAULT_SIZE:,}".replace(",", "\u202f")
+    n_en = f"{DEFAULT_SIZE:,}"
+    out.append(
+        f'<text class="t-island" x="{kx + kw / 2}" y="{ky + 30}" font-size="20">KERDATA</text>'
+    )
+    out.append(
+        f'<text class="t-water" x="{kx + kw / 2}" y="{ky + 52}" font-size="14" '
+        'text-anchor="middle">'
+        f"{bi(f'et ses abords · {n_fr} phoques', f'and approaches · {n_en} seals')}</text>"
+    )
+    out.append(
+        f'<text class="t-mono" x="{kx + kw / 2}" y="{ky + 70}" text-anchor="middle">'
+        f"{bi('SONDES EN MÈTRES · 1:10 000', 'SOUNDINGS IN METRES · 1:10,000')}</text>"
+    )
+
+
+# Où dorment les phoques de chaque lieu : (centre x, centre y, demi-axe x, demi-axe y).
+ANCHORS: dict[str, tuple[float, float, float, float]] = {
+    "ilot": (305, 207, 52, 34),
+    "roches": (640, 324, 44, 15),
+    "greve": (610, 505, 64, 15),
+    "phare": (352, 405, 26, 30),
+    "chenal": (452, 290, 32, 15),
+    "recif": (470, 668, 70, 16),
+    "anse": (455, 598, 36, 12),
+    "port": (714, 494, 20, 16),
+}
+POINT_BOX = (80.0, 128.0, 740.0, 604.0)  # cadre de la carte de l'acte II
+
+
+def build(kind: str = "cover") -> str:
+    point = kind == "point"
     rng = random.Random(29)
     cx, cy = 540, 430
     amps = [0.15, 0.11, 0.07, 0.05, 0.035, 0.025, 0.018]
@@ -94,19 +157,36 @@ def build() -> str:
     jetty = (735.0, 560.0)  # Petit port
     tower = (112.0, 392.0)  # tourelle, au large
     fix = islet_c
-    bearings = [(lighthouse, "âge", "age"), (semaphore, "pelage", "coat"), (tower, "signe", "mark")]
-
-    out: list[str] = [
-        f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="carte-t">',
-        '<title id="carte-t">Carte marine de l\'île de Kerdata et de ses abords / '
-        "Nautical chart of Kerdata island</title>",
+    bearings = [
+        (lighthouse, "âge", "age", "age"),
+        (semaphore, "pelage", "coat", "coat"),
+        (tower, "signe", "mark", "mark"),
     ]
-    ix, iy, iw, ih = FRAME, FRAME, W - 2 * FRAME, H - 2 * FRAME
+    uid = "point" if point else "carte"
+
+    if point:
+        ix, iy, iw, ih = POINT_BOX
+        anchors = json.dumps({k: list(v) for k, v in ANCHORS.items()}, separators=(",", ":"))
+        out: list[str] = [
+            f'<svg class="chart chart-point" id="point-chart" '
+            f'viewBox="{ix - 20:.0f} {iy - 28:.0f} {iw + 40:.0f} {ih + 44:.0f}" role="img" '
+            f"aria-labelledby=\"point-t\" data-anchors='{anchors}' "
+            f'data-fix="{islet_c[0]:.0f},{islet_c[1]:.0f}">',
+            '<title id="point-t">Le point : chaque ligne du registre encore possible, '
+            "placée là où le phoque fait la sieste / Each register row still possible</title>",
+        ]
+    else:
+        ix, iy, iw, ih = FRAME, FRAME, W - 2 * FRAME, H - 2 * FRAME
+        out = [
+            f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="carte-t">',
+            '<title id="carte-t">Carte marine de l\'île de Kerdata et de ses abords / '
+            "Nautical chart of Kerdata island</title>",
+        ]
     out.append(f'<rect class="s1" x="{ix}" y="{iy}" width="{iw}" height="{ih}"/>')
     out.append(
-        f'<clipPath id="carte-clip"><rect x="{ix}" y="{iy}" width="{iw}" height="{ih}"/></clipPath>'
+        f'<clipPath id="{uid}-clip"><rect x="{ix}" y="{iy}" width="{iw}" height="{ih}"/></clipPath>'
     )
-    out.append('<g clip-path="url(#carte-clip)">')
+    out.append(f'<g clip-path="url(#{uid}-clip)">')
     for scale, cls in ((2.3, "s2"), (1.75, "s3")):
         out.append(
             f'<path class="{cls}" d="'
@@ -136,8 +216,19 @@ def build() -> str:
         )
         out.append(f'<path class="land" d="{path(rk)}"/>')
 
-    # récif sud : un semis de croix
     keep_out: list[tuple[float, float, float, float]] = []
+    if point:
+        ax_, ay_, rx_, ry_ = ANCHORS["ilot"]
+        out.append(
+            f'<ellipse class="zone-hl" data-col="zone" cx="{ax_}" cy="{ay_}" '
+            f'rx="{rx_ + 14}" ry="{ry_ + 12}"/>'
+        )
+        out.append('<g class="dots"></g>')
+        keep_out += [
+            (x - a - 10, y - b - 10, 2 * a + 20, 2 * b + 20) for x, y, a, b in ANCHORS.values()
+        ]
+
+    # récif sud : un semis de croix
     for _ in range(14):
         rx, ry = 470 + rng.uniform(-90, 90), 668 + rng.uniform(-28, 22)
         if inside(rx, ry, shore):
@@ -174,7 +265,11 @@ def build() -> str:
     water_label(cx - 70, cy + 205, *zone("anse"), size=16)
     water_label(560, 712, *zone("recif"), size=16)
     water_label(360, 318, *zone("chenal"), size=17)
-    water_label(ix + 40, iy + 66, "Mer d'Iroise", "Iroise Sea", size=34, anchor="start")
+    if point:
+        water_label(ix + 30, iy + ih - 26, "Mer d'Iroise", "Iroise Sea", size=30, anchor="start")
+        keep_out.append((ix + 10, iy + ih - 64, 300, 50))
+    else:
+        water_label(ix + 40, iy + 66, "Mer d'Iroise", "Iroise Sea", size=34, anchor="start")
     keep_out.append((ix + 20, iy + 30, 320, 52))
     # côtés de l'île (c'est la généralisation de l'acte III)
     sides = {s for s in SIDES.values()}
@@ -190,46 +285,20 @@ def build() -> str:
     keep_out.append((ix + 40, cy + 20, 140, 30))
     keep_out.append((ix + iw - 190, cy + 20, 150, 30))
 
-    # rose des vents
-    rx, ry, rr = ix + iw - 86, iy + 90, 50
-    keep_out.append((rx - 70, ry - 75, 140, 140))
-    ticks = []
-    for k in range(32):
-        a = 2 * math.pi * k / 32
-        ln = rr if k % 8 == 0 else (rr * 0.68 if k % 4 == 0 else rr * 0.42)
-        ticks.append(f"M{rx:.1f},{ry:.1f}l{math.sin(a) * ln:.1f},{-math.cos(a) * ln:.1f}")
-    out.append(f'<path class="rose" d="{"".join(ticks)}"/>')
-    out.append(f'<circle class="rose" cx="{rx}" cy="{ry}" r="{rr * 0.84:.1f}" fill="none"/>')
-    out.append(f'<text class="t-land" x="{rx}" y="{ry - rr - 8}" font-size="15">N</text>')
-
-    # cartouche
-    kx, ky, kw, kh = ix + 18, iy + ih - 100, 300, 82
-    keep_out.append((kx - 10, ky - 10, kw + 20, kh + 20))
-    out.append(f'<rect class="cart" x="{kx}" y="{ky}" width="{kw}" height="{kh}"/>')
-    out.append(
-        f'<rect class="cart-in" x="{kx + 4}" y="{ky + 4}" width="{kw - 8}" height="{kh - 8}"/>'
-    )
-    n_fr = f"{DEFAULT_SIZE:,}".replace(",", "\u202f")
-    n_en = f"{DEFAULT_SIZE:,}"
-    out.append(
-        f'<text class="t-island" x="{kx + kw / 2}" y="{ky + 30}" font-size="20">KERDATA</text>'
-    )
-    out.append(
-        f'<text class="t-water" x="{kx + kw / 2}" y="{ky + 52}" font-size="14" '
-        'text-anchor="middle">'
-        f"{bi(f'et ses abords · {n_fr} phoques', f'and approaches · {n_en} seals')}</text>"
-    )
-    out.append(
-        f'<text class="t-mono" x="{kx + kw / 2}" y="{ky + 70}" text-anchor="middle">'
-        f"{bi('SONDES EN MÈTRES · 1:10 000', 'SOUNDINGS IN METRES · 1:10,000')}</text>"
-    )
+    # rose des vents et cartouche : seulement sur la couverture
+    if not point:
+        cover_extras(out, keep_out, ix, iy, iw, ih)
 
     # relèvements
+    # relèvements
     lines = []
-    for (ax, ay), fr, en in bearings:
+    for (ax, ay), fr, en, col in bearings:
         ang = math.atan2(fix[1] - ay, fix[0] - ax)
-        ex, ey = fix[0] + math.cos(ang) * 34, fix[1] + math.sin(ang) * 34
+        reach = 64 if point else 34
+        ex, ey = fix[0] + math.cos(ang) * reach, fix[1] + math.sin(ang) * reach
         lines.append(((ax, ay), (ex, ey)))
+        if point:
+            out.append(f'<g class="brg" data-col="{col}">')
         out.append(f'<path class="bearing" d="M{ax:.1f},{ay:.1f}L{ex:.1f},{ey:.1f}"/>')
         out.append(f'<path class="amer" d="M{ax:.1f},{ay - 11:.1f}l-7,15h14z"/>')
         mx, my = ax + (fix[0] - ax) * 0.55, ay + (fix[1] - ay) * 0.55
@@ -241,13 +310,16 @@ def build() -> str:
             f'rotate({deg:.1f})" y="-7" '
             f'text-anchor="middle">{bi(fr.upper(), en.upper())}</text>'
         )
-    out.append(f'<circle class="fix" cx="{fix[0]}" cy="{fix[1]}" r="15"/>')
-    out.append(f'<circle class="fix-dot" cx="{fix[0]}" cy="{fix[1]}" r="3.5"/>')
+        if point:
+            out.append("</g>")
+    if not point:
+        out.append(f'<circle class="fix" cx="{fix[0]}" cy="{fix[1]}" r="15"/>')
+        out.append(f'<circle class="fix-dot" cx="{fix[0]}" cy="{fix[1]}" r="3.5"/>')
 
     # sondes : en italique dans l'eau, à l'écart du reste
     placed = 0
     tries = 0
-    while placed < 58 and tries < 4000:
+    while placed < (24 if point else 58) and tries < 4000:
         tries += 1
         sx, sy = rng.uniform(ix + 20, ix + iw - 40), rng.uniform(iy + 24, iy + ih - 14)
         if inside(sx, sy, shore) or math.hypot(sx - islet_c[0], sy - islet_c[1]) < 80:
@@ -264,7 +336,7 @@ def build() -> str:
             f'<text class="t-sound" x="{sx:.0f}" y="{sy:.0f}">{depth}'
             f'<tspan dy="4" font-size="9">{rng.randint(0, 9)}</tspan></text>'
         )
-        keep_out.append((sx - 20, sy - 18, 44, 26))
+        keep_out.append((sx - 30, sy - 22, 64, 32))
         placed += 1
     out.append("</g>")
 
@@ -299,14 +371,20 @@ def build() -> str:
 
 def main() -> None:
     html = INDEX.read_text(encoding="utf-8")
-    svg = build()
-    new, n = re.subn(
-        r"<!--CARTE-->.*?<!--/CARTE-->", f"<!--CARTE-->\n{svg}\n<!--/CARTE-->", html, flags=re.S
-    )
-    if n != 1:
-        raise SystemExit("index.html doit contenir un seul bloc <!--CARTE--> … <!--/CARTE-->")
-    INDEX.write_text(new, encoding="utf-8")
-    print(f"→ carte écrite dans {INDEX.name} ({len(svg) // 1024} Ko)")
+    for mark, kind in (("CARTE", "cover"), ("POINT", "point")):
+        svg = build(kind)
+        html, n = re.subn(
+            rf"<!--{mark}-->.*?<!--/{mark}-->",
+            lambda _, m=mark, v=svg: f"<!--{m}-->\n{v}\n<!--/{m}-->",
+            html,
+            flags=re.S,
+        )
+        if n != 1:
+            raise SystemExit(
+                f"index.html doit contenir un seul bloc <!--{mark}--> … <!--/{mark}-->"
+            )
+        print(f"→ {kind} : {len(svg) // 1024} Ko")
+    INDEX.write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":

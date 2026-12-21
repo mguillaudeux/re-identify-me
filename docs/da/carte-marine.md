@@ -50,6 +50,7 @@ Le reste suit les conventions des cartes, parce qu'elles sont belles et qu'elles
 ## Motifs
 
 - **La carte de Kerdata** (couverture) : générée par `scripts/carte.py` et écrite dans `web/index.html`, pour qu'elle prenne les polices et le thème sombre du site. Trois relèvements (âge, pelage, signe) se croisent sur l'Îlot du Nord, là où Gwen fait la sieste.
+- **Le point** (acte II) : la même carte, recadrée sur l'île (`scripts/carte.py`, version « point »). Chaque ligne du registre encore possible est un point posé là où le phoque fait la sieste. Chaque indice allume son relèvement en bleu de Prusse ; le lieu de repos entoure l'îlot. Quand il ne reste qu'une ligne, elle passe en magenta avec son pseudonyme.
 - **Le filet gradué** : `.page::before` et `.page::after`, la barre alternée des cartes.
 - **La marée des 2 000 phoques** : un point par phoque, en magenta dès qu'il devient unique.
 - **Les notes du Poulpe** : à la main, en bleu, avec un filet bleu à gauche.
