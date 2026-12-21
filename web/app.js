@@ -73,7 +73,9 @@
   const A1 = { board: [], target: -1, asked: [], found: false, wrong: 0, eliminated: new Set() };
 
   function newBoard() {
-    A1.board = sample(all(), 24);
+    // 24 phoques aux prénoms tous différents : on joue en cliquant sur les noms
+    const seen = new Set();
+    A1.board = sample(all(), N).filter((i) => !seen.has(C.name[i]) && seen.add(C.name[i])).slice(0, 24);
     A1.target = A1.board[Math.floor(Math.random() * 24)];
     A1.asked = []; A1.found = false; A1.wrong = 0; A1.eliminated = new Set();
     renderA1();
@@ -92,7 +94,9 @@
     }
 
     const board = $("#board"); board.replaceChildren();
-    const male = codeOf("sex", "M");
+    const male = codeOf("sex", "M"), noMark = codeOf("mark", "aucun");
+    // chaque valeur reste d'un bloc ; la ligne ne peut se couper qu'entre deux valeurs
+    const line = (...parts) => h("span", { class: "ln" }, ...parts.flatMap((p, k) => (k ? [" · ", h("span", {}, p)] : [h("span", {}, p)])));
     for (const i of A1.board) {
       const down = !matches(i) || A1.eliminated.has(i);
       board.append(h("button", {
@@ -107,11 +111,13 @@
       },
         h("span", { class: "top" }, h("span", { class: "nm" }, C.name[i]), h("span", { class: "no", "aria-hidden": "true" }, `N° ${String(i).padStart(4, "0")}`)),
         h("span", { class: "attrs" },
-          `${C.sex[i] === male ? "♂" : "♀"} · ${val("age", i)} · ${val("birth_month", i)}`, h("br"),
-          val("zone", i), h("br"),
-          `${val("coat", i)} · ${val("mark", i)}`, h("br"),
-          val("temper", i), h("br"),
-          `${val("weight_kg", i)} · ${val("length_cm", i)}`)));
+          line(C.sex[i] === male ? "♂" : "♀", val("age", i)),
+          line(L(`${C.sex[i] === male ? "né" : "née"} en ${val("birth_month", i)}`, `born in ${val("birth_month", i)}`)),
+          line(val("zone", i)),
+          line(val("coat", i)),
+          line(C.mark[i] === noMark ? L("aucun signe", "no mark") : val("mark", i)),
+          line(val("temper", i)),
+          line(val("weight_kg", i), val("length_cm", i)))));
     }
 
     const left = A1.board.filter((i) => matches(i) && !A1.eliminated.has(i)).length;
@@ -202,12 +208,6 @@
         h("span", { class: "hum" }, qHuman(p.column))));
     });
     requestAnimationFrame(redrawTide);
-    const four = D.curve[3].unique;
-    const firstFull = D.curve.findIndex((p) => p.unique >= 0.999) + 1;
-    const c = $("#curve-callout"); c.replaceChildren(
-      L("Avec 4 informations banales (lieu de repos, sexe, âge, mois de naissance), ", "With 4 ordinary pieces of information (resting spot, sex, age, birth month), "),
-      h("b", {}, pct(four)), L(" des phoques sont déjà uniques. Avec ", " of the seals are already unique. With "),
-      h("b", {}, String(firstFull)), L(" attributs, pratiquement tous le sont.", " attributes, practically all of them are."));
   }
 
   // ======================================================================
@@ -220,7 +220,7 @@
     const a = known.age;
     return [
       { col: "zone", src: L("Photo géolocalisée", "Geotagged photo"),
-        txt: L(`« Gwen fait la sieste à l'endroit habituel : ${lab("zone", known.zone)} ☀️ »`, `“Gwen napping at her usual spot: ${lab("zone", known.zone)} ☀️”`) },
+        txt: L(`« Gwen fait la sieste à l'endroit habituel : ${lab("zone", known.zone)} »`, `“Gwen napping at her usual spot: ${lab("zone", known.zone)}”`) },
       { col: "coat", src: L("Photo du soigneur", "Keeper's photo"),
         txt: L(`On voit bien son pelage : ${lab("coat", known.coat).toLowerCase()}.`, `You can clearly see her coat: ${lab("coat", known.coat).toLowerCase()}.`) },
       { col: "mark", src: L("Photo en gros plan", "Close-up photo"),
@@ -232,7 +232,7 @@
   const countWith = (cols) => { let n = 0; for (let i = 0; i < N; i++) if (cols.every((c) => C[c][i] === known[c])) n++; return n; };
   const REG_COLS = ["pseudo", "zone", "sex", "age", "birth_month", "coat", "mark", "temper", "weight_kg", "length_cm", "secret"];
   const NUM = ["age", "weight_kg", "length_cm"];
-  const colHead = (c) => c === "pseudo" ? L("Pseudonyme", "Pseudonym") : c === "secret" ? L("Petit secret 🔒", "Little secret 🔒") : qLabel(c);
+  const colHead = (c) => c === "pseudo" ? L("Pseudonyme", "Pseudonym") : c === "secret" ? L("Petit secret", "Little secret") : qLabel(c);
 
   function renderA2() {
     const clues = $("#clues"); clues.replaceChildren();
@@ -276,7 +276,7 @@
       h("p", {}, L(`Avec ${A2.used.length} informations publiques, il ne reste qu'une ligne dans le registre : ${C.pseudo[i]}. C'est forcément Gwen. Et puisqu'on a sa ligne, on lit aussi son petit secret :`,
         `With ${A2.used.length} pieces of public information, only one register row remains: ${C.pseudo[i]}. It has to be Gwen. And since we have her row, we can also read her little secret:`)),
       h("p", { class: "secret-text" }, `« ${val("secret", i)} »`),
-      h("p", {}, L("Le pseudonyme n'a pas protégé Gwen. Le registre du soigneur n'est donc pas anonyme.", "The pseudonym didn't protect Gwen. So the keeper's register isn't anonymous."))));
+      h("p", {}, L("Le pseudonyme n'a pas protégé Gwen : le registre du soigneur n'est pas anonyme.", "The pseudonym didn't protect Gwen: the keeper's register isn't anonymous."))));
     renderReport();
   }
 
@@ -438,8 +438,8 @@
     } else {
       win.replaceChildren(h("div", { class: "result" },
         h("h4", {}, L("Mission réussie !", "Mission accomplished!")),
-        h("p", {}, L(`Ton registre ne laisse personne unique, Gwen est à l'abri et les scientifiques gardent ${okCount} questions sur 3. Tu as gardé ${pct(r.kept)} des phoques. Tu as trouvé un compromis entre risque et utilité.`,
-          `Your register leaves nobody unique, Gwen is safe and scientists keep ${okCount} questions out of 3. You kept ${pct(r.kept)} of the seals. You found a trade-off between risk and utility.`)),
+        h("p", {}, L(`Ton registre ne laisse personne unique, Gwen est à l'abri et les scientifiques gardent ${okCount} questions sur 3. Tu as gardé ${pct(r.kept)} des phoques.`,
+          `Your register leaves nobody unique, Gwen is safe and scientists keep ${okCount} questions out of 3. You kept ${pct(r.kept)} of the seals.`)),
         A3.showRecipe
           ? h("p", { class: "recipe" }, L("La recette du poulpe : lieu exact, sexe gardé, âge par 5 ans, saison de naissance, pelage clair ou foncé, signe particulier caché, et k = 2. Résultat : les 3 questions restent justes. ",
               "Octo's recipe: exact spot, sex kept, age in 5-year bands, birth season, light or dark coat, mark hidden, and k = 2. Result: all 3 questions stay right. "),
@@ -535,7 +535,12 @@
   // ======================================================================
   // langue + démarrage
   // ======================================================================
-  function fills() { $$('[data-fill="n"]').forEach((el) => { el.textContent = fmtInt(N); }); }
+  function fills() {
+    $$('[data-fill="n"]').forEach((el) => { el.textContent = fmtInt(N); });
+    $$('[data-fill="u4"]').forEach((el) => { el.textContent = pct(D.curve[3].unique); });
+    const full = D.curve.findIndex((p) => p.unique >= 0.999) + 1;
+    $$('[data-fill="full"]').forEach((el) => { el.textContent = String(full); });
+  }
 
   function setLang(next) {
     lang = next;

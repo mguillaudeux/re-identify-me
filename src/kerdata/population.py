@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from kerdata.catalog import COATS, MARKS, MONTHS, NAMES, SECRETS, TEMPERS, ZONES
+from kerdata.catalog import COATS, MARKS, MONTHS, NAMES_F, NAMES_M, SECRETS, TEMPERS, ZONES
 
 DEFAULT_SIZE = 2_000
 DEFAULT_SEED = 29  # le Finistère, évidemment
@@ -95,10 +95,16 @@ def generate(n: int = DEFAULT_SIZE, seed: int = DEFAULT_SEED) -> pd.DataFrame:
     weight = rng.normal(adult[:, 0], adult[:, 1]) * growth
     length = rng.normal(adult[:, 2], adult[:, 3]) * np.sqrt(growth)
 
+    pseudo = _pseudonyms(rng, n)
+    # Même tirage qu'avant (un indice parmi 28), puis le prénom dans la liste du bon sexe :
+    # le reste de la colonie ne bouge pas.
+    name_idx = rng.choice(np.arange(len(NAMES_F)), size=n)
+    names = np.where(sex == "F", np.array(NAMES_F)[name_idx], np.array(NAMES_M)[name_idx])
+
     df = pd.DataFrame(
         {
-            "pseudo": _pseudonyms(rng, n),
-            "name": rng.choice(np.array(NAMES), size=n),
+            "pseudo": pseudo,
+            "name": names,
             "zone": zone,
             "sex": sex,
             "age": age.astype(int),

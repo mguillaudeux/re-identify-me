@@ -68,3 +68,11 @@ def test_the_lighthouse_is_less_crowded_than_the_islet(colony: pd.DataFrame) -> 
 def test_month_label() -> None:
     assert month_label(1) == "janvier"
     assert month_label(12, "en") == "December"
+
+
+def test_names_match_sex() -> None:
+    from kerdata.catalog import NAMES_F, NAMES_M
+
+    df = generate(500, 7)
+    assert df.loc[df["sex"] == "F", "name"].isin(NAMES_F).all()
+    assert df.loc[df["sex"] == "M", "name"].isin(NAMES_M).all()
