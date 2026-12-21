@@ -68,7 +68,7 @@
   const R = { a1: null, a2: null, a3: null };
 
   // ======================================================================
-  // ACTE I — Devine qui
+  // ACTE I — Qui est-ce ?
   // ======================================================================
   const A1 = { board: [], target: -1, asked: [], found: false, wrong: 0, eliminated: new Set() };
 

@@ -13,7 +13,7 @@ Sur l'île de Kerdata, le soigneur tient le registre de ses 2 000 phoques : lieu
 
 | Acte | Ce que tu fais | Question du CEPD |
 | --- | --- | --- |
-| I · **Devine qui** | Un Qui est-ce : une fiche = un phoque du registre, une question = un attribut. Puis la marée de l'unicité sur toute la colonie. | Individualisation |
+| I · **Qui est-ce ?** | Le jeu de société, version registre : une fiche = un phoque, une question = un attribut. Puis la marée de l'unicité sur toute la colonie. | Individualisation |
 | II · **Le test du registre** | Le registre pseudonymisé résiste-t-il à 4 informations publiées sur les réseaux sociaux à propos de Gwen, la chouchoute du soigneur ? Chaque indice trace un relèvement sur la carte, jusqu'au point. | Corrélation |
 | III · **À toi de protéger** | Une mission en 3 objectifs : plus aucun phoque unique, le secret de Gwen à l'abri, et 2 questions sur 3 des scientifiques encore justes. Bonus : les données synthétiques. | Inférence |
 | **Le rapport** | L'inspecteur Poulpe rassemble tes preuves, une par question du CEPD (avis 05/2014). | |
