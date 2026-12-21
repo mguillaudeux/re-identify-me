@@ -7,7 +7,7 @@
 | La colonie de Kerdata (2 000 phoques, attributs, secrets) | **Fictive.** Générée par le paquet `kerdata` (`src/kerdata/population.py`), graine 29. Aucune donnée réelle. | MIT, comme le reste du code |
 | La courbe d'unicité, le test de Gwen, les réglages de l'acte III | Calculés à partir de cette colonie (`src/kerdata/uniqueness.py`, `web/app.js`) | MIT |
 
-Tous les chiffres sur Kerdata affichés dans le README, sur la planche de la DA et sur le site sont recalculés à partir de la colonie. `tests/unit/test_readme.py` vérifie que le README dit la même chose que `kerdata report`.
+Tous les chiffres sur Kerdata affichés dans le README, sur la carte de la couverture et sur le site sont recalculés à partir de la colonie. `tests/unit/test_readme.py` vérifie que le README dit la même chose que `kerdata report`.
 
 ## Les chiffres cités sur les humains
 
@@ -27,11 +27,13 @@ Toutes sous licence SIL Open Font License 1.1, auto-hébergées dans `web/fonts/
 
 | Police | Auteurs |
 | --- | --- |
-| Instrument Serif | Instrument (Rodrigo Fuenzalida, Jordan Egstad) |
-| Crimson Pro | Jacques Le Bailly |
-| DM Mono | Colophon Foundry, pour DeepMind |
+| Arsenal SC | Andrij Shevchenko (The Arsenal Project Authors) |
+| Lora | Cyreal |
+| IBM Plex Mono | IBM |
 | Kalam | Indian Type Foundry |
 
 ## Illustrations
 
-`web/assets/colonie.webp`, `pieuvre.webp` et `pieuvre-tete.webp` : croquis à l'encre de la colonie et de l'inspecteur Poulpe, **générés par IA** à la demande de Morgan Guillaudeux. Ils ne représentent aucun personnage ni aucune œuvre existants. Le site le signale dans son colophon.
+`web/assets/pieuvre.webp` et `pieuvre-tete.webp` : croquis à l'encre de l'inspecteur Poulpe, **générés par IA** à la demande de Morgan Guillaudeux. Ils ne représentent aucun personnage ni aucune œuvre existants. Le site le signale dans son colophon.
+
+La carte de Kerdata (couverture) est dessinée par `scripts/carte.py` : île, sondes et coordonnées sont inventées. La planche d'ambiance `docs/da/planche-carte-marine.png` aussi, sauf la marée des 2 000 phoques, calculée à partir de la colonie.

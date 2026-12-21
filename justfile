@@ -61,9 +61,9 @@ bundle: generate
 notebook-run:
     uv run --with jupyterlab --with matplotlib jupyter nbconvert --to notebook --execute --inplace notebooks/sous-le-capot.ipynb
 
-# Redessine la planche de la DA (docs/da/planche-encre-signaletique.png)
-planche:
-    uv run --with pillow python scripts/planche.py
+# Redessine la carte de Kerdata de la couverture (écrite dans web/index.html)
+carte:
+    uv run python scripts/carte.py
 
 # Refait les captures du README (docs/captures/) ; lance d'abord `just serve` dans un autre terminal
 captures:

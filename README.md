@@ -5,7 +5,7 @@
 > **Laisse-moi te montrer pourquoi retirer ton nom ne suffit pas à te rendre anonyme.** Un jeu d'enquête en trois actes sur une colonie de phoques (fictive).
 > *Let me show you why removing your name isn't enough to make you anonymous. A three-act investigation game on a (fictional) seal colony.*
 
-<p align="center"><img src="docs/captures/01-couverture.png" width="720" alt="La couverture du jeu : le titre, la colonie de Kerdata en croquis et l'inspecteur Poulpe"></p>
+<p align="center"><img src="docs/captures/01-couverture.png" width="720" alt="La couverture du jeu : le titre, l'inspecteur Poulpe et la carte marine de Kerdata"></p>
 
 ## L'histoire
 
@@ -53,11 +53,11 @@ Chez les humains, c'est pareil : 87 % des Américains sont uniques avec leur cod
 
 <p align="center"><img src="docs/captures/05-rapport.png" width="720" alt="Le rapport de l'inspecteur Poulpe : verdict NON, une preuve par question du CEPD"></p>
 
-## La direction artistique : « Encre signalétique »
+## La direction artistique : « Carte marine »
 
-La tendresse du croquis à l'encre de seiche, la froideur de la fiche de police. L'encre porte la donnée brute, le bleu de Prusse le regard de l'enquêteur, le rouge tampon veut dire une seule chose : *démasqué*. Le site a un thème clair et un thème sombre, et ne charge rien depuis un serveur tiers (polices auto-hébergées). La philosophie complète est dans [`docs/da/encre-signaletique.md`](docs/da/encre-signaletique.md).
+Kerdata est dessinée comme une carte du SHOM, annotée à la main par l'inspecteur. En navigation, on fait le point en croisant des relèvements ; ré-identifier quelqu'un, c'est croiser des attributs jusqu'à ce qu'il ne reste qu'un point. La terre est en capitales, l'eau en italique, les chiffres en chasse fixe, et le magenta des cartes veut dire une seule chose : *démasqué*. Le site a un thème clair et un thème « carte de nuit », et ne charge rien depuis un serveur tiers (polices auto-hébergées). Tout est décrit dans [`docs/da/carte-marine.md`](docs/da/carte-marine.md).
 
-<p align="center"><img src="docs/da/planche-encre-signaletique.png" width="420" alt="Planche de la DA : la marée de l'unicité, un point par phoque"></p>
+<p align="center"><img src="docs/da/planche-carte-marine.png" width="720" alt="Planche d'ambiance de la DA Carte marine : l'île de Kerdata, trois relèvements qui se croisent, la palette et la typographie"></p>
 
 ## Les données
 
@@ -66,7 +66,7 @@ La tendresse du croquis à l'encre de seiche, la froideur de la fiche de police.
 | La colonie de Kerdata, générée par `kerdata` (graine 29) | tout le jeu | fictive, MIT |
 | Sweeney (2000), Rocher et al. (2019), Narayanan & Shmatikov (2008) | chiffres cités dans les encarts « Et chez les humains ? » | cités, avec lien |
 | Avis 05/2014 du G29 (aujourd'hui CEPD), RGPD | les trois questions du rapport | textes officiels, cités |
-| Instrument Serif, Crimson Pro, DM Mono, Kalam | les polices du site | SIL OFL 1.1 |
+| Arsenal SC, Lora, IBM Plex Mono, Kalam | les polices du site | SIL OFL 1.1 |
 
 Le détail, avec les références complètes, est dans [`SOURCES.md`](SOURCES.md). Les chiffres sur Kerdata écrits ici sont vérifiés par `just check` (`tests/unit/test_readme.py`).
 
@@ -81,7 +81,7 @@ just generate           # web/data/kerdata.json (taille et graine : just generat
 just serve              # http://localhost:8000
 just check              # ruff + mypy --strict + pytest (couverture)
 just test-unit          # ou just test-integration
-just planche            # redessine la planche de la DA
+just carte              # redessine la carte de Kerdata de la couverture
 just captures           # refait les captures du README (avec just serve lancé)
 just bundle             # tout le jeu dans un seul fichier HTML (dist/)
 just notebook           # JupyterLab
@@ -100,7 +100,7 @@ src/kerdata/
   cli.py          `kerdata generate` / `kerdata report`
 tests/              unitaires et de bout en bout
 notebooks/          le carnet d'exploration
-scripts/            bundle, planche de la DA, captures
+scripts/            bundle, carte de la couverture, captures
 web/                appli statique (HTML/CSS/JS sans dépendance, polices dans web/fonts/)
 docs/da/            la direction artistique
 ```
@@ -113,8 +113,8 @@ Kerdata's keeper wants to share the register of his 2,000 seals with scientists,
 
 - Idée, textes et code : [Morgan Guillaudeux](https://mguillaudeux.github.io), avec Claude.
 - Travaux cités : Latanya Sweeney ; Luc Rocher, Julien Hendrickx et Yves-Alexandre de Montjoye ; Arvind Narayanan et Vitaly Shmatikov ; le groupe de travail « Article 29 ».
-- Polices : Instrument Serif (Instrument), Crimson Pro (Jacques Le Bailly), DM Mono (Colophon Foundry), Kalam (Indian Type Foundry), toutes sous SIL OFL 1.1.
-- Illustrations (la colonie, l'inspecteur Poulpe) : générées par IA, à la demande de Morgan Guillaudeux.
+- Polices : Arsenal SC (Andrij Shevchenko), Lora (Cyreal), IBM Plex Mono (IBM), Kalam (Indian Type Foundry), toutes sous SIL OFL 1.1.
+- Illustrations (l'inspecteur Poulpe) : générées par IA, à la demande de Morgan Guillaudeux. La carte de Kerdata est dessinée par `scripts/carte.py`.
 
 ---
 

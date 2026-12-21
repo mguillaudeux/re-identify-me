@@ -220,13 +220,13 @@
     const a = known.age;
     return [
       { col: "zone", src: L("Photo géolocalisée", "Geotagged photo"),
-        txt: L(`« Gwen fait la sieste à l'endroit habituel : ${lab("zone", known.zone)} »`, `“Gwen napping at her usual spot: ${lab("zone", known.zone)}”`) },
+        txt: L(`« Gwen fait la sieste à l'endroit habituel : ${lab("zone", known.zone)} »`, `“Gwen napping at her usual spot: ${lab("zone", known.zone)}”`) },
       { col: "coat", src: L("Photo du soigneur", "Keeper's photo"),
         txt: L(`On voit bien son pelage : ${lab("coat", known.coat).toLowerCase()}.`, `You can clearly see her coat: ${lab("coat", known.coat).toLowerCase()}.`) },
       { col: "mark", src: L("Photo en gros plan", "Close-up photo"),
         txt: L(`Signe particulier bien visible : ${lab("mark", known.mark).toLowerCase()}.`, `Clearly visible mark: ${lab("mark", known.mark).toLowerCase()}.`) },
       { col: "age", src: L("Légende d'une photo", "Photo caption"),
-        txt: L(`« Joyeux anniversaire à ma chouchoute, déjà ${a} ans ! »`, `“Happy birthday to my favourite, ${a} already!”`) },
+        txt: L(`« Joyeux anniversaire à ma chouchoute, déjà ${a} ans ! »`, `“Happy birthday to my favourite, ${a} already!”`) },
     ];
   };
   const countWith = (cols) => { let n = 0; for (let i = 0; i < N; i++) if (cols.every((c) => C[c][i] === known[c])) n++; return n; };
@@ -275,7 +275,7 @@
       h("h4", {}, L("Résultat du test : Gwen est retrouvée.", "Test result: Gwen has been found.")),
       h("p", {}, L(`Avec ${A2.used.length} informations publiques, il ne reste qu'une ligne dans le registre : ${C.pseudo[i]}. C'est forcément Gwen. Et puisqu'on a sa ligne, on lit aussi son petit secret :`,
         `With ${A2.used.length} pieces of public information, only one register row remains: ${C.pseudo[i]}. It has to be Gwen. And since we have her row, we can also read her little secret:`)),
-      h("p", { class: "secret-text" }, `« ${val("secret", i)} »`),
+      h("p", { class: "secret-text" }, `« ${val("secret", i)} »`),
       h("p", {}, L("Le pseudonyme n'a pas protégé Gwen : le registre du soigneur n'est pas anonyme.", "The pseudonym didn't protect Gwen: the keeper's register isn't anonymous."))));
     renderReport();
   }
