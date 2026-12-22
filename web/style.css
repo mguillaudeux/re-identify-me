@@ -147,18 +147,13 @@ h1 em { display: block; font-style: italic; color: var(--danger); padding-right:
 .chart .bars { fill: var(--ink); }
 .chart .cart { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; }
 .chart .cart-in { fill: none; stroke: var(--ink); stroke-width: 0.5; }
-.chart .bearing { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 9 5; fill: none; }
-.chart .amer { fill: var(--ink); }
-.chart .fix { fill: none; stroke: var(--danger); stroke-width: 3; }
-.chart .fix-dot { fill: var(--danger); }
 .chart text { fill: var(--ink); }
 .chart .t-island { font-family: var(--f-caps); letter-spacing: 0.32em; text-anchor: middle; }
 .chart .t-land { font-family: var(--f-caps); letter-spacing: 0.12em; text-anchor: middle; }
 .chart .t-water { font-family: var(--f-display); font-style: italic; letter-spacing: 0.04em; }
 .chart .t-side { font-family: var(--f-display); font-style: italic; font-size: 14px; fill: var(--muted); }
 .chart .t-sound { font-family: var(--f-display); font-style: italic; font-size: 14px; fill: var(--muted); }
-.chart .t-mono, .chart .t-bear { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.08em; }
-.chart .t-bear { font-size: 11px; }
+.chart .t-mono { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: 0.08em; }
 .sketch img { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 14px var(--shadow)); }
 .sketch figcaption { font-family: var(--f-hand); color: var(--muted); text-align: right; margin-top: 6px; font-size: 0.95rem; }
 
@@ -411,18 +406,37 @@ pre.cmd .c { color: var(--code-muted); }
 /* ---------- acte II : le point (scripts/carte.py, version « point ») ---------- */
 .point-fig { margin: 0 0 16px; }
 .point-fig figcaption { font-size: 0.9rem; color: var(--muted); font-style: italic; margin-top: 6px; }
-.chart-point .brg { opacity: 0.22; transition: opacity 0.3s ease; }
-.chart-point .brg.on { opacity: 1; }
-.chart-point .brg.on .bearing { stroke: var(--accent); stroke-width: 1.8; }
-.chart-point .brg.on .amer { fill: var(--accent); }
-.chart-point .brg.on .t-bear { fill: var(--accent); font-weight: 500; }
-.chart-point .zone-hl { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 6 4; opacity: 0; transition: opacity 0.3s ease; }
-.chart-point .zone-hl.on { opacity: 1; }
 .chart-point .dots circle { fill: var(--ink); opacity: 0.72; }
 .chart-point .dots .gwen { fill: var(--danger); opacity: 1; }
 .chart-point .dots .ring { fill: none; stroke: var(--danger); stroke-width: 3; opacity: 1; }
 .chart-point .t-fix { font-family: var(--f-mono); font-size: 15px; font-weight: 500; fill: var(--danger); }
-@media (prefers-reduced-motion: reduce) { .chart-point .brg, .chart-point .zone-hl { transition: none; } }
+/* les photos de Gwen, épinglées sur la carte quand on ajoute l'indice */
+.chart-point .photo { opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.chart-point .photo.on { opacity: 1; }
+.chart .ph-frame { fill: #fbfaf5; stroke: var(--ink); stroke-width: 0.8; }
+.chart .ph-tape { fill: #e9dfb8; opacity: 0.85; }
+.chart .ph-sky { fill: #e2ecef; }
+.chart .ph-sea { fill: #9dbdca; }
+.chart .ph-sand { fill: #e4d4a8; }
+.chart .ph-rock { fill: #8f8a7c; stroke: #2b3236; stroke-width: 0.8; }
+.chart .ph-seal { fill: #9aa1a4; stroke: #2b3236; stroke-width: 1.4; }
+.chart .ph-coat { fill: #c4c9cb; }
+.chart .ph-spot { fill: #4a5155; opacity: 0.85; }
+.chart .ph-patch { fill: #fbfbf6; stroke: #4a5155; stroke-width: 0.6; }
+.chart .ph-circle { fill: none; stroke: var(--accent); stroke-width: 2; }
+.chart .ph-hat { fill: #c58a2a; }
+.chart .ph-lead { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.chart .ph-pin { fill: var(--accent); }
+.chart .ph-pin-in { fill: var(--sheet); }
+.chart .t-photo { font-family: var(--f-hand); font-size: 17px; fill: #1f4f7a; }
+/* couverture : la vie de l'île */
+.chart .seal { fill: #a7adb0; stroke: var(--ink); stroke-width: 2; }
+.chart .light { fill: var(--ink); }
+.chart .light-ring { fill: none; stroke: var(--ink); stroke-width: 1; }
+.chart .t-light { font-family: var(--f-display); font-style: italic; font-size: 12px; fill: var(--ink); }
+.chart .hut { fill: var(--ink); }
+.chart .t-hut { font-family: var(--f-caps); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .chart-point .photo { transition: none; } }
 
 /* ---------- le mot de Morgan ---------- */
 .author { margin-top: 38px; padding-top: 26px; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 8px 28px; }

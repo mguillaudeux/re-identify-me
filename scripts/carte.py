@@ -126,6 +126,91 @@ def cover_extras(
     )
 
 
+# Un phoque gris couché, de profil (100 × 37), pour la carte et les photos.
+SEAL = (
+    "M2,15 C3,11 7,8 12,8 C16,8 19,10 22,11.5 C30,13 46,17.5 60,19 C70,20 79,19 86,16.5 "
+    "L95,8.5 C96.5,7.4 97.8,8.6 96.8,10 L91.5,17 L99,16 C100.5,16 100.6,17.6 99.2,18.2 L89,22 "
+    "C80,29 64,34 46,34.5 C32,35 20,32 14,28 C9.5,25 7,21.5 5.5,18.5 C4,18 2.4,17 2,15 Z"
+    "M30,33 C32,36.5 37,37.5 41,35.6 C38.5,34.8 36,33.8 35,33 Z"
+)
+
+
+def seal(x: float, y: float, scale: float, cls: str = "seal", flip: bool = False) -> str:
+    """Un phoque posé avec son coin haut-gauche en (x, y)."""
+    sx = -scale if flip else scale
+    dx = x + (100 * scale if flip else 0)
+    tr = f"translate({dx:.1f},{y:.1f}) scale({sx},{scale})"
+    return f'<path class="{cls}" transform="{tr}" d="{SEAL}"/>'
+
+
+def spots(rng: random.Random, w: float, h: float, n: int) -> str:
+    """Le motif du pelage : des taches sombres irrégulières."""
+    parts = []
+    for _ in range(n):
+        cx, cy = rng.uniform(0, w), rng.uniform(0, h)
+        r = rng.uniform(2.5, 8)
+        pts = blob(cx, cy, r, [0.3, 0.18, 0.1], [rng.uniform(0, 6) for _ in range(3)], n=24)
+        parts.append(path(pts))
+    return "".join(parts)
+
+
+# Les photos de Gwen publiées par le soigneur, épinglées sur la carte de l'acte II.
+# (colonne de l'indice, coin haut-gauche, rotation, légende FR, légende EN)
+PHOTOS = [
+    ("zone", (96.0, 214.0), -4.0, "Îlot du Nord", "North islet"),
+    ("coat", (646.0, 152.0), 3.0, "gris clair", "light grey"),
+    ("mark", (640.0, 580.0), -2.5, "tache blanche", "white patch"),
+    ("age", (100.0, 420.0), 2.5, "déjà 6 ans !", "6 already!"),
+]
+PW, PH = 150.0, 132.0  # le tirage, marge comprise
+
+
+def photo(col: str, x: float, y: float, rot: float, fr: str, en: str) -> str:
+    r = random.Random(f"photo-{col}")
+    iw_, ih_ = PW - 16, 92.0
+    pic: list[str] = [
+        f'<clipPath id="ph-{col}"><rect width="{iw_}" height="{ih_}"/></clipPath>',
+        f'<g clip-path="url(#ph-{col})">',
+    ]
+    if col == "zone":  # Gwen sur son rocher
+        rock = blob(66, 74, 34, [0.12, 0.08, 0.05], [1, 2, 3], sx=1.6)
+        pic += [
+            f'<rect class="ph-sky" width="{iw_}" height="{ih_}"/>',
+            f'<rect class="ph-sea" y="{ih_ * 0.55}" width="{iw_}" height="{ih_}"/>',
+            f'<path class="ph-rock" d="{path(rock)}"/>',
+            seal(34, 34, 0.62, "ph-seal"),
+        ]
+    elif col in ("coat", "mark"):  # gros plan sur le pelage
+        pic += [
+            f'<rect class="ph-coat" width="{iw_}" height="{ih_}"/>',
+            f'<path class="ph-spot" d="{spots(r, iw_, ih_, 26)}"/>',
+        ]
+        if col == "mark":
+            patch = blob(70, 46, 15, [0.25, 0.15, 0.08], [0.4, 1.3, 2.2], sx=1.3)
+            pic += [
+                f'<path class="ph-patch" d="{path(patch)}"/>',
+                '<ellipse class="ph-circle" cx="70" cy="46" rx="30" ry="24"/>',
+            ]
+    else:  # vue de loin, sur la grève, avec un chapeau de fête
+        pic += [
+            f'<rect class="ph-sea" width="{iw_}" height="{ih_}"/>',
+            f'<path class="ph-sand" d="M0,{ih_ * 0.5} C40,{ih_ * 0.44} 90,{ih_ * 0.56} '
+            f"{iw_},{ih_ * 0.48} "
+            f'L{iw_},{ih_} L0,{ih_} Z"/>',
+            seal(52, 56, 0.34, "ph-seal"),
+            '<path class="ph-hat" d="M53.5,58.5 l3.5,-10 l4,8.5 z"/>',
+        ]
+    pic.append("</g>")
+    return (
+        f'<g class="photo" data-col="{col}" transform="translate({x:.0f},{y:.0f}) rotate({rot})">'
+        f'<rect class="ph-frame" width="{PW}" height="{PH}"/>'
+        f'<rect class="ph-tape" x="{PW / 2 - 22}" y="-8" width="44" height="15"/>'
+        f'<g transform="translate(8,8)">{"".join(pic)}</g>'
+        f'<text class="t-photo" x="{PW / 2}" y="{PH - 12}" text-anchor="middle">{bi(fr, en)}</text>'
+        "</g>"
+    )
+
+
 # Où dorment les phoques de chaque lieu : (centre x, centre y, demi-axe x, demi-axe y).
 ANCHORS: dict[str, tuple[float, float, float, float]] = {
     "ilot": (305, 207, 52, 34),
@@ -155,13 +240,6 @@ def build(kind: str = "cover") -> str:
     lighthouse = (318.0, 455.0)  # Pointe du phare, côté large
     semaphore = (712.0, 305.0)  # Roches plates
     jetty = (735.0, 560.0)  # Petit port
-    tower = (112.0, 392.0)  # tourelle, au large
-    fix = islet_c
-    bearings = [
-        (lighthouse, "âge", "age", "age"),
-        (semaphore, "pelage", "coat", "coat"),
-        (tower, "signe", "mark", "mark"),
-    ]
     uid = "point" if point else "carte"
 
     if point:
@@ -218,11 +296,6 @@ def build(kind: str = "cover") -> str:
 
     keep_out: list[tuple[float, float, float, float]] = []
     if point:
-        ax_, ay_, rx_, ry_ = ANCHORS["ilot"]
-        out.append(
-            f'<ellipse class="zone-hl" data-col="zone" cx="{ax_}" cy="{ay_}" '
-            f'rx="{rx_ + 14}" ry="{ry_ + 12}"/>'
-        )
         out.append('<g class="dots"></g>')
         keep_out += [
             (x - a - 10, y - b - 10, 2 * a + 20, 2 * b + 20) for x, y, a, b in ANCHORS.values()
@@ -274,47 +347,66 @@ def build(kind: str = "cover") -> str:
     # côtés de l'île (c'est la généralisation de l'acte III)
     sides = {s for s in SIDES.values()}
     assert sides == {"large", "abri"}
-    out.append(
-        f'<text class="t-side" x="{ix + 50}" y="{cy + 40}">'
-        f"{bi('côté large', 'seaward side')}</text>"
-    )
-    out.append(
-        f'<text class="t-side" x="{ix + iw - 50}" y="{cy + 40}" text-anchor="end">'
-        f"{bi('côté abri', 'sheltered side')}</text>"
-    )
-    keep_out.append((ix + 40, cy + 20, 140, 30))
-    keep_out.append((ix + iw - 190, cy + 20, 150, 30))
+    if not point:
+        out.append(
+            f'<text class="t-side" x="{ix + 50}" y="{cy + 40}">'
+            f"{bi('côté large', 'seaward side')}</text>"
+        )
+        out.append(
+            f'<text class="t-side" x="{ix + iw - 50}" y="{cy + 40}" text-anchor="end">'
+            f"{bi('côté abri', 'sheltered side')}</text>"
+        )
+        keep_out.append((ix + 40, cy + 20, 140, 30))
+        keep_out.append((ix + iw - 190, cy + 20, 150, 30))
 
     # rose des vents et cartouche : seulement sur la couverture
     if not point:
         cover_extras(out, keep_out, ix, iy, iw, ih)
 
-    # relèvements
-    # relèvements
-    lines = []
-    for (ax, ay), fr, en, col in bearings:
-        ang = math.atan2(fix[1] - ay, fix[0] - ax)
-        reach = 64 if point else 34
-        ex, ey = fix[0] + math.cos(ang) * reach, fix[1] + math.sin(ang) * reach
-        lines.append(((ax, ay), (ex, ey)))
-        if point:
-            out.append(f'<g class="brg" data-col="{col}">')
-        out.append(f'<path class="bearing" d="M{ax:.1f},{ay:.1f}L{ex:.1f},{ey:.1f}"/>')
-        out.append(f'<path class="amer" d="M{ax:.1f},{ay - 11:.1f}l-7,15h14z"/>')
-        mx, my = ax + (fix[0] - ax) * 0.55, ay + (fix[1] - ay) * 0.55
-        deg = math.degrees(ang)
-        if deg > 90 or deg < -90:
-            deg += 180
-        out.append(
-            f'<text class="t-bear" transform="translate({mx:.1f},{my:.1f}) '
-            f'rotate({deg:.1f})" y="-7" '
-            f'text-anchor="middle">{bi(fr.upper(), en.upper())}</text>'
+    lines: list[tuple[Pt, Pt]] = []
+    if point:
+        # les photos de Gwen, épinglées ; la photo géolocalisée pointe l'Îlot du Nord
+        zx, zy = PHOTOS[0][1]
+        pin_x, pin_y = islet_c[0] - 6, islet_c[1] - 6
+        lines.append(((zx + PW, zy + 40), (pin_x, pin_y)))
+        for col, (px, py), rot, fr, en in PHOTOS:
+            keep_out.append((px - 14, py - 14, PW + 28, PH + 28))
+            if col == "zone":
+                out.append(
+                    f'<g class="photo" data-col="zone"><path class="ph-lead" '
+                    f'd="M{zx + PW - 4:.0f},{zy + 40:.0f}L{pin_x:.0f},{pin_y:.0f}"/>'
+                    f'<path class="ph-pin" transform="translate({pin_x:.0f},{pin_y:.0f})" '
+                    'd="M0,0 C-7,-9 -9,-14 -9,-18 A9,9 0 1 1 9,-18 C9,-14 7,-9 0,0 Z"/>'
+                    f'<circle class="ph-pin-in" cx="{pin_x:.0f}" cy="{pin_y - 18:.0f}" '
+                    'r="3.4"/></g>'
+                )
+            out.append(photo(col, px, py, rot, fr, en))
+    else:
+        # la vie de l'île : des phoques au repos, le phare, la cabane du soigneur
+        island_seals = (
+            (276, 192, 0.4, False),
+            (292, 212, 0.34, True),
+            (622, 326, 0.4, True),
+            (662, 314, 0.34, False),
+            (566, 494, 0.4, False),
+            (614, 508, 0.36, True),
+            (418, 652, 0.34, False),
         )
-        if point:
-            out.append("</g>")
-    if not point:
-        out.append(f'<circle class="fix" cx="{fix[0]}" cy="{fix[1]}" r="15"/>')
-        out.append(f'<circle class="fix-dot" cx="{fix[0]}" cy="{fix[1]}" r="3.5"/>')
+        for x, y, sc, fl in island_seals:
+            out.append(seal(x, y, sc, "seal", fl))
+        lx, ly = lighthouse
+        out.append(f'<circle class="light" cx="{lx}" cy="{ly}" r="5"/>')
+        out.append(f'<circle class="light-ring" cx="{lx}" cy="{ly}" r="10"/>')
+        out.append(
+            f'<text class="t-light" x="{lx - 16}" y="{ly + 4}" text-anchor="end">Fl(2) 10s</text>'
+        )
+        hx, hy = jetty[0] - 40, jetty[1] - 52
+        out.append(f'<path class="hut" d="M{hx - 7},{hy}v-8l7,-6l7,6v8z"/>')
+        out.append(
+            f'<text class="t-hut" x="{hx - 28}" y="{hy - 20}" text-anchor="middle">'
+            f"{bi('cabane du soigneur', 'keeper&#8217;s hut')}</text>"
+        )
+        keep_out += [(lx - 90, ly - 14, 110, 26), (hx - 70, hy - 36, 140, 40)]
 
     # sondes : en italique dans l'eau, à l'écart du reste
     placed = 0

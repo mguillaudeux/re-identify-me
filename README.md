@@ -14,7 +14,7 @@ Sur l'île de Kerdata, le soigneur tient le registre de ses 2 000 phoques : lieu
 | Acte | Ce que tu fais | Question du CEPD |
 | --- | --- | --- |
 | I · **Qui est-ce ?** | Le jeu de société, version registre : une fiche = un phoque, une question = un attribut. Puis la marée de l'unicité sur toute la colonie. | Individualisation |
-| II · **Le test du registre** | Le registre pseudonymisé résiste-t-il à 4 informations publiées sur les réseaux sociaux à propos de Gwen, la chouchoute du soigneur ? Chaque indice trace un relèvement sur la carte, jusqu'au point. | Corrélation |
+| II · **Le test du registre** | Le registre pseudonymisé résiste-t-il à 4 informations publiées sur les réseaux sociaux à propos de Gwen, la chouchoute du soigneur ? Chaque photo trouvée s'épingle sur la carte, et le registre fond jusqu'à une ligne. | Corrélation |
 | III · **À toi de protéger** | Une mission en 3 objectifs : plus aucun phoque unique, le secret de Gwen à l'abri, et 2 questions sur 3 des scientifiques encore justes. Bonus : les données synthétiques. | Inférence |
 | **Le rapport** | L'inspecteur Poulpe rassemble tes preuves, une par question du CEPD (avis 05/2014). | |
 
@@ -43,7 +43,7 @@ Chez les humains, c'est pareil : 87 % des Américains sont uniques avec leur cod
 
 ### Acte II · le test du registre
 
-<p align="center"><img src="docs/captures/03-acte2-registre.png" width="720" alt="Quatre indices publics sur Gwen tracent trois relèvements et une zone sur la carte, et réduisent le registre de 2 000 lignes à une seule"></p>
+<p align="center"><img src="docs/captures/03-acte2-registre.png" width="720" alt="Quatre photos publiques de Gwen épinglées sur la carte réduisent le registre de 2 000 lignes à une seule"></p>
 
 ### Acte III · à toi de protéger
 
@@ -55,7 +55,7 @@ Chez les humains, c'est pareil : 87 % des Américains sont uniques avec leur cod
 
 ## La direction artistique : « Carte marine »
 
-Kerdata est dessinée comme une carte du SHOM, annotée à la main par l'inspecteur. En navigation, on fait le point en croisant des relèvements ; ré-identifier quelqu'un, c'est croiser des attributs jusqu'à ce qu'il ne reste qu'un point. La terre est en capitales, l'eau en italique, les chiffres en chasse fixe, et le magenta des cartes veut dire une seule chose : *démasqué*. Le site a un thème clair et un thème « carte de nuit », et ne charge rien depuis un serveur tiers (polices auto-hébergées). Tout est décrit dans [`docs/da/carte-marine.md`](docs/da/carte-marine.md).
+Kerdata est dessinée comme une carte du SHOM, annotée à la main par l'inspecteur, avec ses phoques, son phare et la cabane du soigneur. À l'acte II, les photos de Gwen s'épinglent sur la carte comme sur un tableau d'enquête. La terre est en capitales, l'eau en italique, les chiffres en chasse fixe, et le magenta des cartes veut dire une seule chose : *démasqué*. Le site a un thème clair et un thème « carte de nuit », et ne charge rien depuis un serveur tiers (polices auto-hébergées). Tout est décrit dans [`docs/da/carte-marine.md`](docs/da/carte-marine.md).
 
 <p align="center"><img src="docs/da/planche-carte-marine.png" width="720" alt="Planche d'ambiance de la DA Carte marine : l'île de Kerdata, trois relèvements qui se croisent, la palette et la typographie"></p>
 

@@ -6,7 +6,7 @@ Elle remplace « Encre signalétique » (novembre 2026), qui partait de la fiche
 
 ## L'idée
 
-En navigation, on fait le point en croisant deux ou trois relèvements pris sur des amers : le bateau est là où les lignes se coupent. Ré-identifier quelqu'un, c'est la même opération. Chaque attribut connu est une ligne, et la personne est à l'intersection. La carte marine n'est donc pas un décor : elle montre le raisonnement du jeu.
+En navigation, on fait le point en croisant deux ou trois relèvements pris sur des amers : le bateau est là où les lignes se coupent. Ré-identifier quelqu'un, c'est la même opération. Chaque attribut connu est une ligne, et la personne est à l'intersection. La carte porte ce raisonnement : à l'acte II, chaque photo de Gwen resserre le registre jusqu'à un seul point sur l'île. La couverture, elle, reste une illustration (relecture de Morgan, décembre 2026 : ne pas dévoiler l'acte II dès la première carte).
 
 Le reste suit les conventions des cartes, parce qu'elles sont belles et qu'elles codent déjà l'information. Beaucoup d'eau vide, des sondes en italique qui donnent la texture, un filet gradué qui cadre chaque feuille, et l'écriture à la main de l'inspecteur par-dessus, comme un navigateur qui trace sa route au crayon.
 
@@ -18,7 +18,7 @@ Le reste suit les conventions des cartes, parce qu'elles sont belles et qu'elles
 
 **Le filet gradué remplace la toise.** Chaque feuille est encadrée d'un filet noir et porte la barre alternée des cartes en haut et en bas. Les sections sont séparées par la même barre, en plus fin.
 
-**On voit d'abord la forme, puis les relations, puis le détail.** L'île et ses courbes de niveau, puis les relèvements qui se croisent, puis la sonde ou le pourcentage exact.
+**On voit d'abord la forme, puis les relations, puis le détail.** L'île et ses courbes de niveau, puis les photos épinglées et les points qui disparaissent, puis la sonde ou le pourcentage exact.
 
 ## Couleurs (variables CSS, `web/style.css`)
 
@@ -49,8 +49,9 @@ Le reste suit les conventions des cartes, parce qu'elles sont belles et qu'elles
 
 ## Motifs
 
-- **La carte de Kerdata** (couverture) : générée par `scripts/carte.py` et écrite dans `web/index.html`, pour qu'elle prenne les polices et le thème sombre du site. Trois relèvements (âge, pelage, signe) se croisent sur l'Îlot du Nord, là où Gwen fait la sieste.
-- **Le point** (acte II) : la même carte, recadrée sur l'île (`scripts/carte.py`, version « point »). Chaque ligne du registre encore possible est un point posé là où le phoque fait la sieste. Chaque indice allume son relèvement en bleu de Prusse ; le lieu de repos entoure l'îlot. Quand il ne reste qu'une ligne, elle passe en magenta avec son pseudonyme.
+- **La carte de Kerdata** (couverture) : générée par `scripts/carte.py` et écrite dans `web/index.html`, pour qu'elle prenne les polices et le thème sombre du site. C'est une illustration : des phoques au repos, le phare, la cabane du soigneur. Elle ne dévoile rien de l'enquête.
+- **Le point** (acte II) : la même carte, recadrée sur l'île (`scripts/carte.py`, version « point »). Chaque ligne du registre encore possible est un point posé là où le phoque fait la sieste. Chaque photo de Gwen qu'on ajoute s'épingle sur la carte comme sur un tableau d'enquête ; la photo géolocalisée pointe l'Îlot du Nord. Quand il ne reste qu'une ligne, elle passe en magenta avec son pseudonyme.
+- **Le phoque** : une silhouette de phoque gris couché (`SEAL` dans `scripts/carte.py`), utilisée sur la carte et dans les photos.
 - **Le filet gradué** : `.page::before` et `.page::after`, la barre alternée des cartes.
 - **La marée des 2 000 phoques** : un point par phoque, en magenta dès qu'il devient unique.
 - **Les notes du Poulpe** : à la main, en bleu, avec un filet bleu à gauche.
